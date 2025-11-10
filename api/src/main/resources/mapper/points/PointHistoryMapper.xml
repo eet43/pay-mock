@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.payment.api.app.repository.points.PointHistoryMapper">
+
+    <!-- 회원 ID로 적립금 이력 조회 -->
+    <select id="selectByMemberId" parameterType="Long" resultType="PointHistory">
+        SELECT HISTORY_ID, MEMBER_ID, AMOUNT, TYPE, DESCRIPTION, CREATED_AT
+        FROM POINT_HISTORY
+        WHERE MEMBER_ID = #{memberId}
+        ORDER BY CREATED_AT DESC
+    </select>
+
+    <!-- 회원 ID로 적립금 이력 조회 (페이징 + 필터) -->
+    <select id="selectByMemberIdWithPaging" resultType="PointHistory">
+        /* PointHistoryMapper.selectByMemberIdWithPaging */
+        SELECT HISTORY_ID, MEMBER_ID, AMOUNT, TYPE, DESCRIPTION, CREATED_AT
+        FROM POINT_HISTORY
+        WHERE MEMBER_ID = #{memberId}
+        <if test="type != null and type != '' and type != 'ALL'">
+            AND TYPE = #{type}
+        </if>
+        ORDER BY CREATED_AT DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 회원의 적립금 이력 개수 조회 (필터) -->
+    <select id="countByMemberId" resultType="Long">
+        /* PointHistoryMapper.countByMemberId */
+        SELECT COUNT(*) FROM POINT_HISTORY
+        WHERE MEMBER_ID = #{memberId}
+        <if test="type != null and type != '' and type != 'ALL'">
+            AND TYPE = #{type}
+        </if>
+    </select>
+
+</mapper>

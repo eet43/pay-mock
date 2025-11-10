@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.payment.api.app.repository.points.PointHistoryTrxMapper">
+
+    <!-- 적립금 이력 등록 -->
+    <insert id="insertPointHistory" parameterType="PointHistory" useGeneratedKeys="true" keyProperty="historyId">
+        /* PointHistoryTrxMapper.insertPointHistory */
+        INSERT INTO POINT_HISTORY (MEMBER_ID, AMOUNT, TYPE, DESCRIPTION, CREATED_AT)
+        VALUES (#{memberId}, #{amount}, #{type}, #{description}, NOW())
+    </insert>
+
+</mapper>

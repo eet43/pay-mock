@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.payment.api.app.repository.points.PointsMapper">
+
+    <!-- 회원 ID로 적립금 조회 -->
+    <select id="selectByMemberId" parameterType="Long" resultType="Points">
+        SELECT POINT_ID, MEMBER_ID, BALANCE, UPDATED_AT
+        FROM POINTS
+        WHERE MEMBER_ID = #{memberId}
+    </select>
+
+</mapper>

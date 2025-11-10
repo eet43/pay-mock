@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.payment.api.app.repository.points.PointsTrxMapper">
+
+    <!-- 적립금 등록 -->
+    <insert id="insertPoints" parameterType="Points" useGeneratedKeys="true" keyProperty="pointId">
+        /* PointsTrxMapper.insertPoints */
+        INSERT INTO POINTS (MEMBER_ID, BALANCE, UPDATED_AT)
+        VALUES (#{memberId}, #{balance}, NOW())
+    </insert>
+
+    <!-- 적립금 수정 -->
+    <update id="updatePoints" parameterType="Points">
+        /* PointsTrxMapper.updatePoints */
+        UPDATE POINTS
+        SET BALANCE = #{balance}, UPDATED_AT = NOW()
+        WHERE MEMBER_ID = #{memberId}
+    </update>
+
+</mapper>

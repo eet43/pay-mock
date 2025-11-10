@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+       "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.payment.api.app.repository.payment.PaymentPgConfigMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="PaymentPgConfigResultMap" type="PaymentPgConfig">
+        <id column="CONFIG_ID" property="configId"/>
+        <result column="PG_COMPANY" property="pgCompany"/>
+        <result column="WEIGHT" property="weight"/>
+        <result column="ENABLED" property="enabled"/>
+        <result column="CLIENT_KEY" property="clientKey"/>
+        <result column="SECRET_KEY" property="secretKey"/>
+        <result column="SIGN_KEY" property="signKey"/>
+        <result column="API_KEY" property="apiKey"/>
+        <result column="HASH_KEY" property="hashKey"/>
+        <result column="API_ENDPOINT" property="apiEndpoint"/>
+        <result column="CREATED_AT" property="createdAt"/>
+        <result column="UPDATED_AT" property="updatedAt"/>
+    </resultMap>
+
+    <!-- PG사별 설정 조회 -->
+    <!-- PaymentPgConfigMapper.selectByCompany -->
+    <select id="selectByCompany" resultMap="PaymentPgConfigResultMap">
+        SELECT PPC.CONFIG_ID
+             , PPC.PG_COMPANY
+             , PPC.WEIGHT
+             , PPC.ENABLED
+             , PPC.CLIENT_KEY
+             , PPC.SECRET_KEY
+             , PPC.SIGN_KEY
+             , PPC.API_KEY
+             , PPC.HASH_KEY
+             , PPC.API_ENDPOINT
+             , PPC.CREATED_AT
+             , PPC.UPDATED_AT
+          FROM payment_pg_config PPC
+         WHERE PPC.PG_COMPANY = #{pgCompany}
+    </select>
+
+    <!-- 모든 활성화된 PG 설정 조회 -->
+    <!-- PaymentPgConfigMapper.selectAllEnabled -->
+    <select id="selectAllEnabled" resultMap="PaymentPgConfigResultMap">
+        SELECT PPC.CONFIG_ID
+             , PPC.PG_COMPANY
+             , PPC.WEIGHT
+             , PPC.ENABLED
+             , PPC.CLIENT_KEY
+             , PPC.SECRET_KEY
+             , PPC.SIGN_KEY
+             , PPC.API_KEY
+             , PPC.HASH_KEY
+             , PPC.API_ENDPOINT
+             , PPC.CREATED_AT
+             , PPC.UPDATED_AT
+          FROM payment_pg_config PPC
+         WHERE PPC.ENABLED = TRUE
+         ORDER BY PPC.PG_COMPANY ASC
+    </select>
+
+    <!-- 모든 PG 설정 조회 -->
+    <!-- PaymentPgConfigMapper.selectAll -->
+    <select id="selectAll" resultMap="PaymentPgConfigResultMap">
+        SELECT PPC.CONFIG_ID
+             , PPC.PG_COMPANY
+             , PPC.WEIGHT
+             , PPC.ENABLED
+             , PPC.CLIENT_KEY
+             , PPC.SECRET_KEY
+             , PPC.SIGN_KEY
+             , PPC.API_KEY
+             , PPC.HASH_KEY
+             , PPC.API_ENDPOINT
+             , PPC.CREATED_AT
+             , PPC.UPDATED_AT
+          FROM payment_pg_config PPC
+         ORDER BY PPC.PG_COMPANY ASC
+    </select>
+
+    <!-- PG사 가중치 업데이트 -->
+    <!-- PaymentPgConfigMapper.updateWeight -->
+    <update id="updateWeight">
+        UPDATE payment_pg_config
+           SET WEIGHT = #{weight}
+             , UPDATED_AT = NOW()
+         WHERE PG_COMPANY = #{pgCompany}
+    </update>
+
+    <!-- PG사 활성화 상태 업데이트 -->
+    <!-- PaymentPgConfigMapper.updateEnabled -->
+    <update id="updateEnabled">
+        UPDATE payment_pg_config
+           SET ENABLED = #{enabled}
+             , UPDATED_AT = NOW()
+         WHERE PG_COMPANY = #{pgCompany}
+    </update>
+
+</mapper>

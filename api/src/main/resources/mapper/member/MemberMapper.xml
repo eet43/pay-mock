@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.payment.api.app.repository.member.MemberMapper">
+
+    <!-- 이메일로 회원 조회 -->
+    <select id="selectByEmail" parameterType="String" resultType="Member">
+        SELECT MEMBER_ID, EMAIL, PASSWORD, NAME, PHONE, ADDRESS, CREATED_AT, UPDATED_AT
+        FROM MEMBERS
+        WHERE EMAIL = #{email}
+    </select>
+
+    <!-- 회원 ID로 회원 조회 -->
+    <select id="selectById" parameterType="Long" resultType="Member">
+        SELECT MEMBER_ID, EMAIL, PASSWORD, NAME, PHONE, ADDRESS, CREATED_AT, UPDATED_AT
+        FROM MEMBERS
+        WHERE MEMBER_ID = #{memberId}
+    </select>
+
+    <!-- 이메일 중복 확인 -->
+    <select id="existsByEmail" parameterType="String" resultType="boolean">
+        SELECT COUNT(1) > 0 FROM MEMBERS WHERE EMAIL = #{email}
+    </select>
+
+</mapper>

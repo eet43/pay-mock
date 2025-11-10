@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.payment.api.app.repository.cart.CartMapper">
+
+    <!-- Cart ResultMap -->
+    <resultMap id="cartMap" type="Cart">
+        <id column="cart_id" property="cartId"/>
+        <result column="member_id" property="memberId"/>
+        <result column="session_id" property="sessionId"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="item_count" property="itemCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <!-- Nested collection disabled: cartItems는 convertToCartResponse()에서 selectByCartIdWithProduct()로 명시적으로 조회 -->
+    </resultMap>
+
+    <!-- selectByMemberId -->
+    <select id="selectByMemberId" parameterType="java.lang.Long" resultMap="cartMap">
+        /* CartMapper.selectByMemberId */
+        SELECT
+            cart_id,
+            member_id,
+            session_id,
+            total_price,
+            item_count,
+            created_at,
+            updated_at
+        FROM carts
+        WHERE member_id = #{memberId}
+        LIMIT 1
+    </select>
+
+    <!-- selectBySessionId -->
+    <select id="selectBySessionId" parameterType="java.lang.String" resultMap="cartMap">
+        /* CartMapper.selectBySessionId */
+        SELECT
+            cart_id,
+            member_id,
+            session_id,
+            total_price,
+            item_count,
+            created_at,
+            updated_at
+        FROM carts
+        WHERE session_id = #{sessionId}
+        LIMIT 1
+    </select>
+
+    <!-- selectById -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="cartMap">
+        /* CartMapper.selectById */
+        SELECT
+            cart_id,
+            member_id,
+            session_id,
+            total_price,
+            item_count,
+            created_at,
+            updated_at
+        FROM carts
+        WHERE cart_id = #{cartId}
+        LIMIT 1
+    </select>
+
+    <!-- insert -->
+    <insert id="insert" parameterType="Cart" useGeneratedKeys="true" keyProperty="cartId">
+        /* CartMapper.insert */
+        INSERT INTO carts (
+            member_id,
+            session_id,
+            total_price,
+            item_count,
+            created_at,
+            updated_at
+        ) VALUES (
+            #{memberId},
+            #{sessionId},
+            #{totalPrice},
+            #{itemCount},
+            #{createdAt},
+            #{updatedAt}
+        )
+    </insert>
+
+    <!-- update -->
+    <update id="update" parameterType="Cart">
+        /* CartMapper.update */
+        UPDATE carts
+        SET
+            total_price = #{totalPrice},
+            item_count = #{itemCount},
+            updated_at = #{updatedAt}
+        WHERE cart_id = #{cartId}
+    </update>
+
+    <!-- delete -->
+    <delete id="delete" parameterType="java.lang.Long">
+        /* CartMapper.delete */
+        DELETE FROM carts
+        WHERE cart_id = #{cartId}
+    </delete>
+
+</mapper>

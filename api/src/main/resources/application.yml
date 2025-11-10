@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: payment-api
+
+  # DataSource Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payment_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      jedis:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  # Session Configuration (Redis 기반)
+  session:
+    store-type: redis
+    timeout: 30m
+    redis:
+      namespace: spring:session
+    servlet:
+      cookie:
+        # 쿠키 이름 (기본값: JSESSIONID)
+        name: JSESSIONID
+        # HttpOnly: JavaScript에서 접근 불가 (XSS 방지)
+        http-only: true
+        # Secure: HTTPS 채널에서만 전송 (프로덕션 필수, 개발 중 localhost는 HTTP 허용)
+        secure: false
+        # SameSite: CSRF 공격 방지
+        # - Strict: 모든 크로스사이트 요청에서 쿠키 미전송
+        # - Lax: 안전한 크로스사이트 요청(GET)에서만 쿠키 전송 (권장)
+        # - None: 모든 크로스사이트 요청에서 쿠키 전송 (Secure 필수)
+        same-site: lax
+        # 쿠키 경로 (기본값: /api)
+        path: /api
+        # 도메인 (명시하지 않으면 요청 도메인 자동 적용)
+        # domain: localhost
+
+  # Servlet Configuration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.payment: DEBUG
+    org.springframework.web: DEBUG
+    org.mybatis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+
+# Swagger/OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+  # MyBatis Configuration
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.payment.api.app.entity
+  configuration:
+    map-underscore-to-camel-case: true

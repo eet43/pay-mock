@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+       "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.payment.api.app.repository.payment.PaymentMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="PaymentResultMap" type="Payment">
+        <result column="PAYMENT_ID" property="paymentId"/>
+        <result column="PAYMENT_METHOD" property="paymentMethod"/>
+        <result column="ORDER_ID" property="orderId"/>
+        <result column="MEMBER_ID" property="memberId"/>
+        <result column="PG_COMPANY" property="pgCompany"/>
+        <result column="AMOUNT" property="amount"/>
+        <result column="PAYMENT_STATUS" property="paymentStatus"/>
+        <result column="PG_PAYMENT_ID" property="pgPaymentId"/>
+        <result column="MERCHANT_ID" property="merchantId"/>
+        <result column="TRANSACTION_ID" property="transactionId"/>
+        <result column="CONFIRM_PRICE" property="confirmPrice"/>
+        <result column="RECEIPT_URL" property="receiptUrl"/>
+        <result column="CREATED_AT" property="createdAt"/>
+        <result column="UPDATED_AT" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 결제 데이터 저장 -->
+    <!-- PaymentMapper.insertPayment -->
+    <insert id="insertPayment">
+        INSERT INTO payments (
+               PAYMENT_ID
+             , PAYMENT_METHOD
+             , ORDER_ID
+             , MEMBER_ID
+             , PG_COMPANY
+             , AMOUNT
+             , PAYMENT_STATUS
+             , PG_PAYMENT_ID
+             , MERCHANT_ID
+             , TRANSACTION_ID
+             , RECEIPT_URL
+             , CREATED_AT
+             , UPDATED_AT
+        )
+        VALUES (
+               #{paymentId}
+             , #{paymentMethod}
+             , #{orderId}
+             , #{memberId}
+             , #{pgCompany}
+             , #{amount}
+             , COALESCE(#{paymentStatus}, 'PENDING')
+             , #{pgPaymentId}
+             , #{merchantId}
+             , #{transactionId}
+             , #{receiptUrl}
+             , NOW()
+             , NOW()
+        )
+    </insert>
+
+    <!-- 결제 ID와 방법으로 조회 -->
+    <!-- PaymentMapper.selectById -->
+    <select id="selectById" resultMap="PaymentResultMap">
+        SELECT P.PAYMENT_ID
+             , P.PAYMENT_METHOD
+             , P.ORDER_ID
+             , P.MEMBER_ID
+             , P.PG_COMPANY
+             , P.AMOUNT
+             , P.PAYMENT_STATUS
+             , P.PG_PAYMENT_ID
+             , P.MERCHANT_ID
+             , P.TRANSACTION_ID
+             , P.CONFIRM_PRICE
+             , P.RECEIPT_URL
+             , P.CREATED_AT
+             , P.UPDATED_AT
+          FROM payments P
+         WHERE P.PAYMENT_ID = #{paymentId}
+           AND P.PAYMENT_METHOD = #{paymentMethod}
+    </select>
+
+    <!-- 주문 ID로 모든 결제 조회 -->
+    <!-- PaymentMapper.selectByOrderId -->
+    <select id="selectByOrderId" resultMap="PaymentResultMap">
+        SELECT P.PAYMENT_ID
+             , P.PAYMENT_METHOD
+             , P.ORDER_ID
+             , P.MEMBER_ID
+             , P.PG_COMPANY
+             , P.AMOUNT
+             , P.PAYMENT_STATUS
+             , P.PG_PAYMENT_ID
+             , P.MERCHANT_ID
+             , P.TRANSACTION_ID
+             , P.CONFIRM_PRICE
+             , P.RECEIPT_URL
+             , P.CREATED_AT
+             , P.UPDATED_AT
+          FROM payments P
+         WHERE P.ORDER_ID = #{orderId}
+         ORDER BY P.CREATED_AT ASC
+    </select>
+
+    <!-- 회원 결제 목록 조회 (페이징) -->
+    <!-- PaymentMapper.selectByMemberId -->
+    <select id="selectByMemberId" resultMap="PaymentResultMap">
+        SELECT P.PAYMENT_ID
+             , P.PAYMENT_METHOD
+             , P.ORDER_ID
+             , P.MEMBER_ID
+             , P.PG_COMPANY
+             , P.AMOUNT
+             , P.PAYMENT_STATUS
+             , P.PG_PAYMENT_ID
+             , P.MERCHANT_ID
+             , P.TRANSACTION_ID
+             , P.CONFIRM_PRICE
+             , P.RECEIPT_URL
+             , P.CREATED_AT
+             , P.UPDATED_AT
+          FROM payments P
+         WHERE P.MEMBER_ID = #{memberId}
+         ORDER BY P.CREATED_AT DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 회원의 결제 건수 조회 -->
+    <!-- PaymentMapper.countByMemberId -->
+    <select id="countByMemberId" resultType="long">
+        SELECT COUNT(DISTINCT P.PAYMENT_ID)
+          FROM payments P
+         WHERE P.MEMBER_ID = #{memberId}
+    </select>
+
+    <!-- 결제 상태 업데이트 -->
+    <!-- PaymentMapper.updatePaymentStatus -->
+    <update id="updatePaymentStatus">
+        UPDATE payments
+           SET PAYMENT_STATUS = #{status}
+             , UPDATED_AT = NOW()
+         WHERE PAYMENT_ID = #{paymentId}
+           AND PAYMENT_METHOD = #{paymentMethod}
+    </update>
+
+    <!-- PG 정보 업데이트 (confirmPrice 포함) -->
+    <!-- PaymentMapper.updatePaymentWithPgInfo -->
+    <update id="updatePaymentWithPgInfo">
+        UPDATE payments
+           SET PG_PAYMENT_ID = #{pgPaymentId}
+             , TRANSACTION_ID = #{transactionId}
+             , CONFIRM_PRICE = #{confirmPrice}
+             , UPDATED_AT = NOW()
+         WHERE PAYMENT_ID = #{paymentId}
+           AND PAYMENT_METHOD = #{paymentMethod}
+    </update>
+
+    <!-- 결제 ID로 첫 번째 결제 조회 -->
+    <!-- PaymentMapper.selectByPaymentId -->
+    <select id="selectByPaymentId" resultMap="PaymentResultMap">
+        SELECT P.PAYMENT_ID
+             , P.PAYMENT_METHOD
+             , P.ORDER_ID
+             , P.MEMBER_ID
+             , P.PG_COMPANY
+             , P.AMOUNT
+             , P.PAYMENT_STATUS
+             , P.PG_PAYMENT_ID
+             , P.MERCHANT_ID
+             , P.TRANSACTION_ID
+             , P.CONFIRM_PRICE
+             , P.RECEIPT_URL
+             , P.CREATED_AT
+             , P.UPDATED_AT
+          FROM payments P
+         WHERE P.PAYMENT_ID = #{paymentId}
+         ORDER BY P.PAYMENT_METHOD ASC
+         LIMIT 1
+    </select>
+
+    <!-- 주문 ID와 결제 방법으로 조회 -->
+    <!-- PaymentMapper.selectByOrderIdAndMethod -->
+    <select id="selectByOrderIdAndMethod" resultMap="PaymentResultMap">
+        SELECT P.PAYMENT_ID
+             , P.PAYMENT_METHOD
+             , P.ORDER_ID
+             , P.MEMBER_ID
+             , P.PG_COMPANY
+             , P.AMOUNT
+             , P.PAYMENT_STATUS
+             , P.PG_PAYMENT_ID
+             , P.MERCHANT_ID
+             , P.TRANSACTION_ID
+             , P.CONFIRM_PRICE
+             , P.RECEIPT_URL
+             , P.CREATED_AT
+             , P.UPDATED_AT
+          FROM payments P
+         WHERE P.ORDER_ID = #{orderId}
+           AND P.PAYMENT_METHOD = #{paymentMethod}
+    </select>
+
+    <!-- 결제 레코드에 주문 ID 업데이트 -->
+    <!-- PaymentMapper.updateOrderIdInPayment -->
+    <update id="updateOrderIdInPayment">
+        UPDATE payments
+           SET ORDER_ID = #{orderId}
+             , UPDATED_AT = NOW()
+         WHERE PAYMENT_ID = #{paymentId}
+    </update>
+
+    <!-- 특정 결제 방법의 레코드에 주문 ID 업데이트 -->
+    <!-- PaymentMapper.updatePaymentOrderId -->
+    <update id="updatePaymentOrderId">
+        UPDATE payments
+           SET ORDER_ID = #{orderId}
+             , UPDATED_AT = NOW()
+         WHERE PAYMENT_ID = #{paymentId}
+           AND PAYMENT_METHOD = #{paymentMethod}
+    </update>
+
+</mapper>

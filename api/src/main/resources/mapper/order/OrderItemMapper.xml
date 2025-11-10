@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.payment.api.app.repository.order.OrderItemMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="OrderItemResultMap" type="OrderItem">
+        <id column="ORDER_ITEM_ID" property="orderItemId"/>
+        <result column="ORDER_ID" property="orderId"/>
+        <result column="PRODUCT_ID" property="productId"/>
+        <result column="PRODUCT_NAME" property="productName"/>
+        <result column="PRICE" property="price"/>
+        <result column="QUANTITY" property="quantity"/>
+        <result column="ITEM_STATUS" property="itemStatus"/>
+        <result column="CREATED_AT" property="createdAt"/>
+        <result column="UPDATED_AT" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 주문 상품 생성 -->
+    <insert id="insertOrderItem" useGeneratedKeys="true" keyProperty="orderItemId">
+        INSERT INTO ORDER_ITEMS (
+               ORDER_ID
+             , PRODUCT_ID
+             , PRODUCT_NAME
+             , PRICE
+             , QUANTITY
+             , ITEM_STATUS
+             , CREATED_AT
+             , UPDATED_AT
+        )
+        VALUES (
+               #{orderId}
+             , #{productId}
+             , #{productName}
+             , #{price}
+             , #{quantity}
+             , #{itemStatus}
+             , NOW()
+             , NOW()
+        )
+    </insert>
+
+    <!-- 주문 ID로 주문 상품 목록 조회 -->
+    <select id="selectByOrderId" resultMap="OrderItemResultMap">
+        SELECT OI.ORDER_ITEM_ID
+             , OI.ORDER_ID
+             , OI.PRODUCT_ID
+             , OI.PRODUCT_NAME
+             , OI.PRICE
+             , OI.QUANTITY
+             , OI.ITEM_STATUS
+             , OI.CREATED_AT
+             , OI.UPDATED_AT
+          FROM ORDER_ITEMS OI
+         WHERE OI.ORDER_ID = #{orderId}
+         ORDER BY OI.CREATED_AT ASC
+    </select>
+
+    <!-- 주문 상품 ID로 조회 -->
+    <select id="selectById" resultMap="OrderItemResultMap">
+        SELECT OI.ORDER_ITEM_ID
+             , OI.ORDER_ID
+             , OI.PRODUCT_ID
+             , OI.PRODUCT_NAME
+             , OI.PRICE
+             , OI.QUANTITY
+             , OI.ITEM_STATUS
+             , OI.CREATED_AT
+             , OI.UPDATED_AT
+          FROM ORDER_ITEMS OI
+         WHERE OI.ORDER_ITEM_ID = #{orderItemId}
+    </select>
+
+    <!-- 주문 상품 상태 업데이트 -->
+    <update id="updateItemStatus">
+        UPDATE ORDER_ITEMS
+           SET ITEM_STATUS = #{status}
+             , UPDATED_AT = NOW()
+         WHERE ORDER_ITEM_ID = #{orderItemId}
+    </update>
+
+</mapper>

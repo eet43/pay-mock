@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:docs-pay.toss.im)",
+      "WebFetch(domain:docs.tosspayments.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(find:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

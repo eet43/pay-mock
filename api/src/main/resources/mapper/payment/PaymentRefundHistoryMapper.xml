@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+       "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.payment.api.app.repository.payment.PaymentRefundHistoryMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="PaymentRefundHistoryResultMap" type="PaymentRefundHistory">
+        <id column="REFUND_ID" property="refundId"/>
+        <result column="PAYMENT_ID" property="paymentId"/>
+        <result column="PAYMENT_METHOD" property="paymentMethod"/>
+        <result column="ORDER_ID" property="orderId"/>
+        <result column="REFUND_AMOUNT" property="refundAmount"/>
+        <result column="REFUND_STATUS" property="refundStatus"/>
+        <result column="REFUND_REASON" property="refundReason"/>
+        <result column="PG_REFUND_ID" property="pgRefundId"/>
+        <result column="CREATED_AT" property="createdAt"/>
+        <result column="UPDATED_AT" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 환불 이력 저장 -->
+    <!-- PaymentRefundHistoryMapper.insertRefundHistory -->
+    <insert id="insertRefundHistory" useGeneratedKeys="true" keyProperty="refundId">
+        INSERT INTO payment_refund_history (
+               PAYMENT_ID
+             , PAYMENT_METHOD
+             , ORDER_ID
+             , REFUND_AMOUNT
+             , REFUND_STATUS
+             , REFUND_REASON
+             , PG_REFUND_ID
+             , CREATED_AT
+             , UPDATED_AT
+        )
+        VALUES (
+               #{paymentId}
+             , #{paymentMethod}
+             , #{orderId}
+             , #{refundAmount}
+             , COALESCE(#{refundStatus}, 'PENDING')
+             , #{refundReason}
+             , #{pgRefundId}
+             , NOW()
+             , NOW()
+        )
+    </insert>
+
+    <!-- 결제 ID로 환불 이력 조회 -->
+    <!-- PaymentRefundHistoryMapper.selectByPaymentId -->
+    <select id="selectByPaymentId" resultMap="PaymentRefundHistoryResultMap">
+        SELECT PRH.REFUND_ID
+             , PRH.PAYMENT_ID
+             , PRH.PAYMENT_METHOD
+             , PRH.ORDER_ID
+             , PRH.REFUND_AMOUNT
+             , PRH.REFUND_STATUS
+             , PRH.REFUND_REASON
+             , PRH.PG_REFUND_ID
+             , PRH.CREATED_AT
+             , PRH.UPDATED_AT
+          FROM payment_refund_history PRH
+         WHERE PRH.PAYMENT_ID = #{paymentId}
+         ORDER BY PRH.CREATED_AT DESC
+    </select>
+
+    <!-- 주문 ID로 환불 이력 조회 -->
+    <!-- PaymentRefundHistoryMapper.selectByOrderId -->
+    <select id="selectByOrderId" resultMap="PaymentRefundHistoryResultMap">
+        SELECT PRH.REFUND_ID
+             , PRH.PAYMENT_ID
+             , PRH.PAYMENT_METHOD
+             , PRH.ORDER_ID
+             , PRH.REFUND_AMOUNT
+             , PRH.REFUND_STATUS
+             , PRH.REFUND_REASON
+             , PRH.PG_REFUND_ID
+             , PRH.CREATED_AT
+             , PRH.UPDATED_AT
+          FROM payment_refund_history PRH
+         WHERE PRH.ORDER_ID = #{orderId}
+         ORDER BY PRH.CREATED_AT DESC
+    </select>
+
+    <!-- 환불 상태 업데이트 -->
+    <!-- PaymentRefundHistoryMapper.updateRefundStatus -->
+    <update id="updateRefundStatus">
+        UPDATE payment_refund_history
+           SET REFUND_STATUS = #{status}
+             , UPDATED_AT = NOW()
+         WHERE REFUND_ID = #{refundId}
+    </update>
+
+    <!-- PG 환불 ID 업데이트 -->
+    <!-- PaymentRefundHistoryMapper.updatePgRefundId -->
+    <update id="updatePgRefundId">
+        UPDATE payment_refund_history
+           SET PG_REFUND_ID = #{pgRefundId}
+             , UPDATED_AT = NOW()
+         WHERE REFUND_ID = #{refundId}
+    </update>
+
+    <!-- 주문별 결제 방식별 누적 환불액 조회 -->
+    <!-- PaymentRefundHistoryMapper.selectTotalRefundByOrderAndMethod -->
+    <!-- 부분취소 시 이미 환불된 금액을 계산하여 남은 잔액을 구하는데 사용 -->
+    <select id="selectTotalRefundByOrderAndMethod" resultType="long">
+        SELECT COALESCE(SUM(REFUND_AMOUNT), 0)
+          FROM payment_refund_history
+         WHERE ORDER_ID = #{orderId}
+           AND PAYMENT_METHOD = #{paymentMethod}
+           AND REFUND_STATUS IN ('APPROVED', 'PENDING')
+    </select>
+
+</mapper>
